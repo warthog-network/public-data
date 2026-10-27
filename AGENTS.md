@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Static public-data repo for the Warthog network, served at `data.warthog.network`. **Part of a multi-repo project hub** — see `../HUB.md` (at the hub root) for the full sub-repo layout, public APIs, and cross-repo source-of-truth mapping.
+Static public-data repo for the Warthog network, served at `data.warthog.network`. This repository is `warthog-network/public-data`. Cross-repo references below use the `org/repo` form, which resolves outside this checkout.
 
 ## What this repo is
 
@@ -10,7 +10,7 @@ Static public-data repo for the Warthog network, served at `data.warthog.network
 
 ## This repo is the canonical source for `data.warthog.network`
 
-The JSON served from `data.warthog.network` is the **canonical source of truth** for the following 7 endpoints (per HUB.md `### Public Data API`):
+The JSON served from `data.warthog.network` is the **canonical source of truth** for the following 7 endpoints:
 
 | Endpoint | CSV source | JSON shape |
 |----------|-----------|------------|
@@ -20,7 +20,7 @@ The JSON served from `data.warthog.network` is the **canonical source of truth**
 | `sha256t-hashrates.json` | `data/sha256t-hashrates.csv` | `[{manufacturer, model, hashrate_mh_s}, ...]` |
 | `verushash2_2-hashrates.json` | `data/verushash2_2-hashrates.csv` | `[{manufacturer, model, hashrate_mh_s}, ...]` |
 
-The endpoint list is mirrored in HUB.md — if you add/remove an endpoint, update both.
+If you add or remove an endpoint, update the table above and the corresponding page in `warthog-network/docs` (`guides/public-data/index.md`). The published endpoint list is the only other place it appears.
 
 ## Network state (legacy vs DeFi nodes)
 
@@ -28,14 +28,14 @@ Warthog runs two networks with different feature sets. This repo keeps separate 
 
 | File | Network | Branch |
 |------|---------|--------|
-| `legacy-nodes.csv` | **Mainnet** (wartTransfer only) | `core/master` |
-| `defi-nodes.csv` | **Testnet** (all 7 DeFi tx types, FBM, pools) | `core/defi` |
+| `legacy-nodes.csv` | **Mainnet** (wartTransfer only) | `warthog-network/core`, branch `master` |
+| `defi-nodes.csv` | **Testnet** (all 7 DeFi tx types, FBM, pools) | `warthog-network/core`, branch `defi` |
 
-Do not mix entries between the two files. A node running `core/defi` belongs in `defi-nodes.csv`; a node running `core/master` belongs in `legacy-nodes.csv`.
+Do not mix entries between the two files. A node running the `defi` branch belongs in `defi-nodes.csv`; a node running the `master` branch belongs in `legacy-nodes.csv`.
 
 ## Key constants (for context)
 
-These are the constants the data in this repo relates to. Update if they change in `core/defi/meson.build` or related sources.
+These are the constants the data in this repo relates to. Update if they change in `warthog-network/core` `meson.build` or related sources.
 
 - **Chain ID:** `0x539` (decimal `1337`)
 - **Block version:** `4`
@@ -43,15 +43,15 @@ These are the constants the data in this repo relates to. Update if they change 
 - **Block time:** `20s`
 - **Initial reward:** `3 WART`
 
-## Known inconsistencies (per HUB.md)
+## Known inconsistencies
 
 Node URL lists live in **five divergent locations** across the project. This repo's CSVs are the canonical source for the live `data.warthog.network` JSON, but other repos keep their own copies that can drift:
 
-- `warthog-ts/src/KNOWN_NODES` (used by SDK clients)
-- `mobile-wallet` (uses KNOWN_NODES via warthog-ts)
-- `node-gui` (uses KNOWN_NODES via warthog-ts)
-- `public-data/data/legacy-nodes.csv` (this repo — mainnet)
-- `public-data/data/defi-nodes.csv` (this repo — testnet)
+- `warthog-network/warthog-ts` `src/types/Api.ts` (two lists: `KNOWN_NODES_LEGACY` and `KNOWN_NODES_DEFI`)
+- `warthog-network/mobile-wallet` `constants.ts` (its own `WARTHOG_NODES` list)
+- `warthog-network/node-gui` `src/pages/Wallet.jsx`
+- `warthog-network/public-data` `data/legacy-nodes.csv` (this repo, mainnet)
+- `warthog-network/public-data` `data/defi-nodes.csv` (this repo, testnet)
 
 If a node URL is wrong, fix the CSV here **and** check that the change is consistent with the consumers. Some entries here are marked with `comment` values like `Dead 1` — these are visual hints only, the `comment` column is stripped on conversion.
 
@@ -59,11 +59,11 @@ If a node URL is wrong, fix the CSV here **and** check that the change is consis
 
 The JSON files served by `data.warthog.network` are consumed by:
 
-- **`warthog-ts` SDK** — used as fallback node lists.
-- **`mobile-wallet`** (React Native) — node picker.
-- **`node-gui`** (dashboard) — node picker.
+- **`warthog-network/warthog-ts`** (SDK): used as fallback node lists.
+- **`warthog-network/mobile-wallet`** (React Native): node picker.
+- **`warthog-network/node-gui`** (dashboard): node picker.
 - **`website`** (`warthog.network`) — hero/market sections, links page.
-- **`docs/guides/public-data/index.md`** — documents the API shape; **must match what this repo serves**.
+- **`warthog-network/docs` `guides/public-data/index.md`**: documents the API shape; **must match what this repo serves**.
 
 If you change a JSON shape here, update the docs page and any consumer that parses the field. The Python in `deploy.yml` is the single source of truth for the conversion.
 
@@ -104,9 +104,9 @@ These shapes are set by the Python in `deploy.yml`; if you change them, update t
 `index.html` and any local styling should use the Warthog brand:
 
 - **Primary yellow:** `#FDB913` (Pantone `1375 C`). Logo SVG tokens: `st0` `#F8F8F9`, `st1` `#FDB913`, `st2` `#231F20`, `st3` `#FFFFFF`.
-- **Logos:** pick from `../brand-kit/logo/<Variant> <ColorScheme>.svg` — flat directory, no subfolders. Variants: `Full`, `Circle`, `Short`, `Stacked`, `Ticker`. Color schemes: `Black`, `Yellow`, `White` (Short/Ticker only), `BW`, `Negative`, `Negative Yellow`.
+- **Logos:** pick from `warthog-network/brand-kit` `logo/<Variant> <ColorScheme>.svg`, a flat directory with no subfolders. Variants: `Full`, `Circle`, `Short`, `Stacked`, `Ticker`. Color schemes: `Black`, `Yellow`, `White` (Short/Ticker only), `BW`, `Negative`, `Negative Yellow`.
 - **Font:** Montserrat only. The brand-kit provides `fonts/Montserrat.zip`.
-- **Full reference:** `../brand-kit/AGENTS.md` and `../brand-kit/README.md` (palette, logo variants, SVG tokens, naming conventions). V01.A, 2023·2024, by BalkyBot. See HUB.md `## Brand Kit` for the cross-repo summary.
+- **Full reference:** `warthog-network/brand-kit` (`AGENTS.md` and `README.md`: palette, logo variants, SVG tokens, naming conventions). V01.A, 2023·2024, by BalkyBot.
 
 ## Local verification
 
